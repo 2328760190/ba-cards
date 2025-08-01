@@ -1,0 +1,27 @@
+name: Unzip Package
+on:
+  push:
+    paths:
+      - '*.zip'  # 监听zip文件推送
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Find and unzip
+      run: |
+        for zipfile in *.zip; do
+          folder_name="${zipfile%.zip}"
+          unzip "$zipfile" -d "$folder_name"
+          rm "$zipfile"  # 删除原始压缩包（可选）
+        done
+      
+    - name: Commit changes
+      run: |
+        git config user.name "github-actions"
+        git config user.email "actions@github.com"
+        git add .
+        git commit -m "自动解压文件"
+        git push
